@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Indu Story Writer</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 320'%3E%3Crect width='320' height='320' rx='64' fill='%232a2150'/%3E%3Cpath d='M48 112 L48 220 C86 208 126 210 160 234 C194 210 234 208 272 220 L272 112 Z' fill='%23D9650D'/%3E%3Cpath d='M160 120 C130 100 90 98 60 108 L60 210 C90 200 130 202 160 222 Z' fill='%23FF9933'/%3E%3Cpath d='M160 120 C190 100 230 98 260 108 L260 210 C230 200 190 202 160 222 Z' fill='%23FF9933'/%3E%3Cpath d='M160 40 L166 58 L184 64 L166 70 L160 88 L154 70 L136 64 L154 58 Z' fill='%23FFE2B8'/%3E%3C/svg%3E">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg1:#ffb347; --bg2:#ff8c1a; --card:#ffffff; --text:#241a3d; --muted:#6b5f88;
+  --accent:#7b3fd1; --accent-text:#ffffff; --field:#f3ecfc; --story:#faf6ff; --border:#d9c8f3;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg1:#ffb347; --bg2:#ff8c1a; --card:#252044; --text:#ffffff; --muted:#c9bde6;
+    --accent:#d5a5ff; --accent-text:#1b1235; --field:#ffffff; --story:#17152f; --border:#3a3166;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg1:#ffb347; --bg2:#ff8c1a; --card:#252044; --text:#ffffff; --muted:#c9bde6;
+  --accent:#d5a5ff; --accent-text:#1b1235; --field:#ffffff; --story:#17152f; --border:#3a3166;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; padding:24px 16px;
+  font-family:"Noto Sans Devanagari",Arial,sans-serif;
+  background:linear-gradient(135deg,var(--bg1),var(--bg2));
+  background-color:var(--bg1);
+  color:var(--text); text-align:center;
+}
+.container{position:relative;z-index:1;max-width:650px;margin:auto;background:var(--card);padding:24px;border-radius:20px;border:1px solid var(--border)}
+h1{margin:0 0 6px;color:var(--accent)}
+p.sub{margin:0 0 14px;color:var(--muted)}
+textarea,select,input[type=number]{
+  width:100%;padding:13px;margin:8px 0;border-radius:10px;border:1px solid var(--border);
+  font-size:16px;font-family:inherit;background:var(--field);color:#241a3d;
+}
+textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row select{flex:1 1 140px}
+button{
+  padding:13px 20px;margin:8px 4px;border:none;border-radius:10px;
+  background:var(--accent);color:var(--accent-text);font-weight:bold;font-size:15px;cursor:pointer;font-family:inherit;
+}
+button:disabled{opacity:.6;cursor:not-allowed}
+#status{min-height:1.4em;color:var(--muted);font-size:14px}
+#story{
+  white-space:pre-wrap;text-align:left;line-height:1.8;background:var(--story);
+  padding:20px;border-radius:12px;margin-top:14px;border:1px solid var(--border);
+  overflow-wrap:anywhere;color:var(--text);
+}
+#story.empty{color:var(--muted);text-align:center}
+.credit{margin-top:18px;font-size:14px;font-weight:bold;color:var(--accent)}
+#bgLetters{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;transition:opacity .25s}
+#bgLetters span{position:absolute;color:#ffffff;opacity:.4;font-weight:700;line-height:1;user-select:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="bgLetters" aria-hidden="true"></div>
+<div class="container">
+  <h1 style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap"><svg viewBox="28 24 264 226" width="84" height="72" role="img" aria-label="Indu Story Writer logo"><g transform="translate(0,-8)"><path d="M160 40 L166 58 L184 64 L166 70 L160 88 L154 70 L136 64 L154 58 Z" fill="#FFE2B8"/><circle cx="206" cy="52" r="4" fill="#FFE2B8" opacity=".8"/><circle cx="116" cy="50" r="3" fill="#FFE2B8" opacity=".7"/><path d="M48 112 L48 220 C86 208 126 210 160 234 C194 210 234 208 272 220 L272 112 Z" fill="#D9650D"/><path d="M160 120 C130 100 90 98 60 108 L60 210 C90 200 130 202 160 222 Z" fill="#FF9933"/><path d="M160 120 C190 100 230 98 260 108 L260 210 C230 200 190 202 160 222 Z" fill="#FF9933"/><g fill="none" stroke="#B85A0A" stroke-width="4" stroke-linecap="round" opacity=".45"><path d="M78 136 Q110 129 144 147"/><path d="M78 156 Q110 149 144 167"/><path d="M78 176 Q110 169 144 187"/><path d="M242 136 Q210 129 176 147"/><path d="M242 156 Q210 149 176 167"/><path d="M242 176 Q210 169 176 187"/></g><path d="M160 120 L160 222" stroke="#A94F08" stroke-width="3" stroke-linecap="round"/></g></svg><span>Indu Story Writer</span></h1>
+  <p class="sub">कोई भी विषय लिखिए और कहानी पाइए!</p>
+
+  <textarea id="topic" placeholder="अपना विषय लिखें…"></textarea>
+
+  <div class="row">
+    <select id="language" aria-label="भाषा">
+      <option value="Hindi">हिन्दी (Hindi)</option>
+      <option value="English">English</option>
+      <option value="Hinglish">Hinglish</option>
+      <option value="Urdu">اردو (Urdu)</option>
+      <option value="Bengali">বাংলা (Bengali)</option>
+      <option value="Marathi">मराठी (Marathi)</option>
+      <option value="Gujarati">ગુજરાતી (Gujarati)</option>
+      <option value="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option>
+      <option value="Tamil">தமிழ் (Tamil)</option>
+      <option value="Telugu">తెలుగు (Telugu)</option>
+      <option value="Kannada">ಕನ್ನಡ (Kannada)</option>
+      <option value="Malayalam">മലയാളം (Malayalam)</option>
+      <option value="Odia">ଓଡ଼ିଆ (Odia)</option>
+      <option value="Assamese">অসমীয়া (Assamese)</option>
+      <option value="Nepali">नेपाली (Nepali)</option>
+      <option value="Sanskrit">संस्कृत (Sanskrit)</option>
+      <option value="Spanish">Español (Spanish)</option>
+      <option value="French">Français (French)</option>
+      <option value="German">Deutsch (German)</option>
+      <option value="Arabic">العربية (Arabic)</option>
+      <option value="Japanese">日本語 (Japanese)</option>
+      <option value="Chinese">中文 (Chinese)</option>
+      <option value="Korean">한국어 (Korean)</option>
+      <option value="Russian">Русский (Russian)</option>
+      <option value="Portuguese">Português (Portuguese)</option>
+    </select>
+    <select id="length" aria-label="कहानी की लंबाई">
+      <option value="Short">छोटी कहानी</option>
+      <option value="Medium" selected>मध्यम कहानी</option>
+      <option value="Long">लंबी कहानी</option>
+      <option value="Epic">बहुत लंबी कहानी</option>
+      <option value="Custom">अपने शब्द चुनें…</option>
+    </select>
+  </div>
+  <div id="customWrap" hidden>
+    <input type="number" id="words" min="50" max="2000" step="50" value="500" aria-label="कहानी में कितने शब्द" placeholder="कितने शब्द? (50 से 2000)">
+  </div>
+
+  <button id="gen">✨ कहानी बनाएँ</button>
+  <button id="copy">📋 कॉपी करें</button>
+  <div id="voiceBar">
+    <button id="listen">🔊 कहानी सुनें</button>
+    <button id="pause" disabled>⏸ रोकें</button>
+    <button id="stop" disabled>⏹ बंद करें</button>
+    <select id="speed" aria-label="बोलने की गति" style="width:auto;margin:8px 4px;padding:11px">
+      <option value="0.8">धीमी गति</option>
+      <option value="1" selected>सामान्य गति</option>
+      <option value="1.25">तेज़ गति</option>
+    </select>
+  </div>
+  <div id="status" role="status"></div>
+
+  <div id="story" class="empty">आपकी कहानी यहाँ दिखाई देगी…</div>
+  <div class="credit">Made by Indu Garg</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* ---------- पीछे के background के अक्षर (भाषा बदलने पर बदलते हैं) ---------- */
+const DEVA = "अ आ इ ई उ ऊ ए ऐ ओ औ क ख ग घ च छ ज झ त थ द ध न प फ ब भ म य र ल व श स ह";
+const LATIN = "A B C D E F G H I J K L M N O P Q R S T U V W X Y Z a b d e g k m r s t";
+const LETTERS = {
+  Hindi: DEVA,
+  Hinglish: LATIN,
+  English: LATIN,
+  Urdu: "ا ب پ ت ٹ ث ج چ ح خ د ڈ ر ز س ش ص ض ط ظ ع غ ف ق ک گ ل م ن و ہ ی",
+  Bengali: "অ আ ই ঈ উ ঊ এ ঐ ও ঔ ক খ গ ঘ চ ছ জ ঝ ত থ দ ধ ন প ফ ব ভ ম য র ল শ স হ",
+  Marathi: DEVA + " ळ",
+  Gujarati: "અ આ ઇ ઈ ઉ ઊ એ ઐ ઓ ઔ ક ખ ગ ઘ ચ છ જ ઝ ત થ દ ધ ન પ ફ બ ભ મ ય ર લ વ શ સ હ",
+  Punjabi: "ੳ ਅ ੲ ਸ ਹ ਕ ਖ ਗ ਘ ਙ ਚ ਛ ਜ ਝ ਞ ਟ ਠ ਡ ਢ ਣ ਤ ਥ ਦ ਧ ਨ ਪ ਫ ਬ ਭ ਮ ਯ ਰ ਲ ਵ ੜ",
+  Tamil: "அ ஆ இ ஈ உ ஊ எ ஏ ஐ ஒ ஓ ஔ க ங ச ஞ ட ண த ந ப ம ய ர ல வ ழ ள ற ன",
+  Telugu: "అ ఆ ఇ ఈ ఉ ఊ ఎ ఏ ఐ ఒ ఓ ఔ క ఖ గ ఘ చ ఛ జ ఝ ట ఠ డ ఢ ణ త థ ద ధ న ప ఫ బ భ మ య ర ల వ శ ష స హ",
+  Kannada: "ಅ ಆ ಇ ಈ ಉ ಊ ಎ ಏ ಐ ಒ ಓ ಔ ಕ ಖ ಗ ಘ ಚ ಛ ಜ ಝ ಟ ಠ ಡ ಢ ಣ ತ ಥ ದ ಧ ನ ಪ ಫ ಬ ಭ ಮ ಯ ರ ಲ ವ ಶ ಷ ಸ ಹ",
+  Malayalam: "അ ആ ഇ ഈ ഉ ഊ എ ഏ ഐ ഒ ഓ ഔ ക ഖ ഗ ഘ ച ഛ ജ ഝ ട ഠ ഡ ഢ ണ ത ഥ ദ ധ ന പ ഫ ബ ഭ മ യ ര ല വ ശ ഷ സ ഹ",
+  Odia: "ଅ ଆ ଇ ଈ ଉ ଊ ଏ ଐ ଓ ଔ କ ଖ ଗ ଘ ଚ ଛ ଜ ଝ ଟ ଠ ଡ ଢ ଣ ତ ଥ ଦ ଧ ନ ପ ଫ ବ ଭ ମ ଯ ର ଲ ଶ ଷ ସ ହ",
+  Assamese: "অ আ ই ঈ উ ঊ এ ঐ ও ঔ ক খ গ ঘ চ ছ জ ঝ ট ঠ ড ঢ ণ ত থ দ ধ ন প ফ ব ভ ম ৰ ল ৱ শ ষ স হ",
+  Nepali: DEVA,
+  Sanskrit: DEVA + " ॐ ऋ ॠ",
+  Spanish: LATIN + " Ñ ñ á é í ó ú ¿ ¡",
+  French: LATIN + " é è ê ç à ù â œ",
+  German: LATIN + " ä ö ü ß Ä Ö Ü",
+  Arabic: "ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي",
+  Japanese: "あ い う え お か き く け こ さ し す せ そ た ち つ て と な に ぬ ね の は ひ ふ へ ほ ま み む め も や ゆ よ ら り る れ ろ わ ア イ ウ エ オ",
+  Chinese: "故 事 书 爱 梦 光 山 水 风 花 月 星 家 心 天 云 海 春 夏 秋 冬 龙 福 和 平",
+  Korean: "ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ ㅏ ㅑ ㅓ ㅕ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ 가 나 다 라 마 바 사",
+  Russian: "А Б В Г Д Е Ж З И Й К Л М Н О П Р С Т У Ф Х Ц Ч Ш Щ Ы Э Ю Я",
+  Portuguese: LATIN + " ã õ ç é ê á"
+};
+function buildLetters(lang) {
+  const layer = $("bgLetters");
+  const chars = (LETTERS[lang] || LATIN).split(" ");
+  layer.style.opacity = 0;
+  setTimeout(() => {
+    layer.textContent = "";
+    const frag = document.createDocumentFragment();
+    const cols = 6, rows = 8;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const s = document.createElement("span");
+        s.textContent = chars[Math.floor(Math.random() * chars.length)];
+        s.style.left = ((c + Math.random() * 0.6) / cols * 100) + "%";
+        s.style.top = ((r + Math.random() * 0.6) / rows * 100) + "%";
+        s.style.fontSize = (30 + Math.random() * 60) + "px";
+        s.style.transform = "rotate(" + (Math.random() * 50 - 25) + "deg)";
+        frag.appendChild(s);
+      }
+    }
+    layer.appendChild(frag);
+    layer.style.opacity = 1;
+  }, 250);
+}
+$("language").addEventListener("change", e => buildLetters(e.target.value));
+buildLetters($("language").value);
+const storyEl = $("story"), statusEl = $("status"), genBtn = $("gen");
+let busy = false;
+
+const LEN = {
+  Short: "about 150 to 200 words",
+  Medium: "about 350 to 450 words",
+  Long: "about 700 to 900 words",
+  Epic: "about 1400 to 1600 words, with several chapters or scenes"
+};
+function langDesc(l) {
+  if (l === "Hindi") return "Hindi, written in Devanagari script";
+  if (l === "Hinglish") return "Hinglish (Hindi written in the Roman script, mixed naturally with English words)";
+  if (l === "English") return "English";
+  return l + ", written in its native script";
+}
+function lengthDesc() {
+  const v = $("length").value;
+  if (v !== "Custom") return LEN[v];
+  let n = parseInt($("words").value, 10);
+  if (!n || n < 50) n = 50;
+  if (n > 2000) n = 2000;
+  $("words").value = n;
+  return "about " + n + " words";
+}
+$("length").addEventListener("change", () => {
+  $("customWrap").hidden = $("length").value !== "Custom";
+});
+
+genBtn.addEventListener("click", async () => {
+  if (busy) return;
+  const topic = $("topic").value.trim();
+  if (!topic) { statusEl.textContent = "पहले कोई विषय लिखें!"; $("topic").focus(); return; }
+
+  busy = true; genBtn.disabled = true;
+  statusEl.textContent = "⏳ आपकी कहानी बन रही है…";
+  storyEl.classList.remove("empty");
+  storyEl.textContent = "";
+
+  const prompt =
+    "Write an engaging story with a title, a clear beginning, middle and end.\n" +
+    "Topic: " + topic + "\n" +
+    "Language: " + langDesc($("language").value) + "\n" +
+    "Length: " + lengthDesc() + "\n" +
+    "Keep it suitable for all ages. Output only the story (title first), with no preamble or notes.";
+
+  try {
+    const r = await fetch("/api/story", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt })
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || "Error");
+    const res = { truncated: !!data.truncated };
+    storyEl.textContent = data.story;
+    statusEl.textContent = res.truncated
+      ? "⚠️ कहानी बीच में कट गई। कम शब्द चुनकर फिर कोशिश करें।"
+      : "✅ कहानी तैयार है!";
+  } catch (e) {
+    if (e && e.code === "not_granted") statusEl.textContent = "AI की अनुमति नहीं मिली।";
+    else if (e && e.code === "rate_limited") statusEl.textContent = "अभी बहुत अनुरोध हो गए हैं, थोड़ी देर बाद कोशिश करें।";
+    else statusEl.textContent = "कहानी नहीं बन पाई। कृपया फिर कोशिश करें।";
+    if (!storyEl.textContent) { storyEl.classList.add("empty"); storyEl.textContent = "आपकी कहानी यहाँ दिखाई देगी…"; }
+  } finally {
+    busy = false; genBtn.disabled = false;
+  }
+});
+
+$("copy").addEventListener("click", async () => {
+  if (storyEl.classList.contains("empty") || !storyEl.textContent.trim()) {
+    statusEl.textContent = "कॉपी करने के लिए पहले कहानी बनाइए।"; return;
+  }
+  try {
+    await navigator.clipboard.writeText(storyEl.textContent);
+    statusEl.textContent = "📋 कहानी कॉपी हो गई!";
+  } catch (e) {
+    const r = document.createRange(); r.selectNodeContents(storyEl);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    statusEl.textContent = "कहानी चुन ली गई है, अब कॉपी कर लें।";
+  }
+});
+
+/* ---------- कहानी बोलकर सुनाना ---------- */
+const synth = window.speechSynthesis;
+const LANGCODE = {
+  Hindi:"hi-IN", Hinglish:"en-IN", English:"en-IN", Urdu:"ur-PK", Bengali:"bn-IN", Marathi:"mr-IN",
+  Gujarati:"gu-IN", Punjabi:"pa-IN", Tamil:"ta-IN", Telugu:"te-IN", Kannada:"kn-IN", Malayalam:"ml-IN",
+  Odia:"or-IN", Assamese:"as-IN", Nepali:"ne-NP", Sanskrit:"hi-IN", Spanish:"es-ES", French:"fr-FR",
+  German:"de-DE", Arabic:"ar-SA", Japanese:"ja-JP", Chinese:"zh-CN", Korean:"ko-KR", Russian:"ru-RU",
+  Portuguese:"pt-BR"
+};
+const listenBtn = $("listen"), pauseBtn = $("pause"), stopBtn = $("stop");
+let speakToken = 0, paused = false;
+
+function setSpeakUI(on) {
+  listenBtn.disabled = on;
+  pauseBtn.disabled = !on;
+  stopBtn.disabled = !on;
+  paused = false;
+  pauseBtn.textContent = "⏸ रोकें";
+}
+function chunkText(text) {
+  const parts = text.split(/(?<=[.!?।॥\n])\s*/).filter(p => p.trim());
+  const out = []; let cur = "";
+  for (const p of parts) {
+    if ((cur + " " + p).length > 180 && cur) { out.push(cur); cur = p; }
+    else cur = cur ? cur + " " + p : p;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+function stopSpeaking() {
+  speakToken++;
+  if (synth) synth.cancel();
+  setSpeakUI(false);
+}
+
+if (!synth || typeof SpeechSynthesisUtterance === "undefined") {
+  $("voiceBar").hidden = true;
+} else {
+  listenBtn.addEventListener("click", () => {
+    if (storyEl.classList.contains("empty") || !storyEl.textContent.trim()) {
+      statusEl.textContent = "सुनने के लिए पहले कहानी बनाइए।"; return;
+    }
+    const code = LANGCODE[$("language").value] || "hi-IN";
+    const voices = synth.getVoices();
+    const voice = voices.find(v => v.lang.replace("_", "-") === code)
+      || voices.find(v => v.lang.toLowerCase().startsWith(code.slice(0, 2).toLowerCase()));
+    if (voices.length && !voice) {
+      statusEl.textContent = "⚠️ इस भाषा की आवाज़ आपके डिवाइस में नहीं मिली, इसलिए आवाज़ साफ़ नहीं हो सकती।";
+    } else {
+      statusEl.textContent = "🔊 कहानी सुनाई जा रही है…";
+    }
+    synth.cancel();
+    const token = ++speakToken;
+    const chunks = chunkText(storyEl.textContent);
+    const rate = parseFloat($("speed").value) || 1;
+    chunks.forEach((c, i) => {
+      const u = new SpeechSynthesisUtterance(c);
+      u.lang = code; u.rate = rate;
+      if (voice) u.voice = voice;
+      const done = () => { if (token === speakToken && i === chunks.length - 1) { setSpeakUI(false); statusEl.textContent = "✅ कहानी पूरी हुई।"; } };
+      u.onend = done;
+      u.onerror = () => { if (token === speakToken) { setSpeakUI(false); } };
+      synth.speak(u);
+    });
+    setSpeakUI(true);
+  });
+
+  pauseBtn.addEventListener("click", () => {
+    if (!paused) { synth.pause(); paused = true; pauseBtn.textContent = "▶️ जारी रखें"; }
+    else { synth.resume(); paused = false; pauseBtn.textContent = "⏸ रोकें"; }
+  });
+  stopBtn.addEventListener("click", () => { stopSpeaking(); statusEl.textContent = "⏹ बंद कर दिया।"; });
+  genBtn.addEventListener("click", stopSpeaking);
+  window.addEventListener("pagehide", stopSpeaking);
+}
+</script>
+</body>
+</html>
